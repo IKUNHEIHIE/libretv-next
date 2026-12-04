@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import './globals.css';
 import { Providers } from '@/components/providers';
+import { LoginScreen } from '@/components/login-screen';
+import { SESSION_COOKIE, isPasswordConfigured, verifySession } from '@/lib/auth';
+
+// 每个请求都要校验会话 cookie，页面不能在构建期静态生成
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: {
@@ -29,7 +35,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // 服务端门禁：没有有效会话时整站只返回登录页，应用界面不会出现在 HTML 里
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  const passwordRequired = isPasswordConfigured();
+  const authenticated = passwordRequired && verifySession(token);
+
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
@@ -42,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <Providers>{children}</Providers>
+        {authenticated ? <Providers>{children}</Providers> : <LoginScreen setupRequired={!passwordRequired} />}
       </body>
     </html>
   );

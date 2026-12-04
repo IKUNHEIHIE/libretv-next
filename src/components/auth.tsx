@@ -87,6 +87,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setVerified(false);
       toast('已退出登录', 'info');
+      // 服务端门禁按 cookie 判定：退出后立即刷新，回到登录页，避免当前页仍可被使用
+      window.location.reload();
     }
   }, [toast]);
 
