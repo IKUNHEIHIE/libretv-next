@@ -17,8 +17,8 @@ import { useFocusTrap } from './use-focus-trap';
 import { Icon } from './icon';
 
 /**
- * 详情弹窗：剧集列表 + 排序 + 复制链接。
- * 剧集点击 → /watch 路由（URL 携带定位参数，可分享、可后退）。
+ * 详情弹窗：在线播放 + 剧集列表 + 排序 + 复制链接。
+ * 播放按钮与剧集点击 → /watch 路由（URL 携带定位参数，可分享、可后退）。
  */
 
 export function DetailModal({ item, onClose }: { item: SearchResultItem | null; onClose: () => void }) {
@@ -199,39 +199,59 @@ export function DetailModal({ item, onClose }: { item: SearchResultItem | null; 
               {episodes.length > 0 ? (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      {episodes.length > 1 && (
+                        <button
+                          className="btn-ghost btn-sm"
+                          onClick={() => setReversed((v) => !v)}
+                          aria-label={reversed ? '切换为正序排列' : '切换为倒序排列'}
+                          title="调整剧集列表的排列顺序"
+                        >
+                          <Icon
+                            name="arrowDown"
+                            className={cn('w-3.5 h-3.5 transition-transform', reversed && 'rotate-180')}
+                          />
+                          {reversed ? '正序排列' : '倒序排列'}
+                        </button>
+                      )}
+                      <span className="text-sm text-faint">共 {episodes.length} 集</span>
+                      {episodes.length > 1 && (
+                        <span className="hidden sm:inline text-xs text-faint">点击集数可切换播放</span>
+                      )}
+                    </div>
                     <div className="flex items-center gap-2">
                       <button
-                        className="btn-ghost btn-sm"
-                        onClick={() => setReversed((v) => !v)}
-                        aria-label={reversed ? '切换为正序排列' : '切换为倒序排列'}
-                        title="调整剧集列表的排列顺序"
+                        className="btn-primary btn-sm"
+                        onClick={() => play(0)}
+                        title={episodes.length > 1 ? '从第 1 集开始在线播放' : '在线播放'}
                       >
-                        <Icon
-                          name="arrowDown"
-                          className={cn('w-3.5 h-3.5 transition-transform', reversed && 'rotate-180')}
-                        />
-                        {reversed ? '正序排列' : '倒序排列'}
+                        <Icon name="play" className="w-3.5 h-3.5" />
+                        {episodes.length > 1 ? '从第1集播放' : '在线播放'}
                       </button>
-                      <span className="text-sm text-faint">共 {episodes.length} 集</span>
+                      <button className="btn-ghost btn-sm" onClick={copyLinks} title="复制全部播放链接">
+                        复制链接
+                      </button>
                     </div>
-                    <button className="btn-primary btn-sm" onClick={copyLinks}>
-                      复制链接
-                    </button>
                   </div>
-                  <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2 max-h-[40vh] overflow-y-auto scrollbar-thin pr-1">
-                    {episodes.map((_, i) => {
-                      const realIndex = reversed ? detail.episodes.length - 1 - i : i;
-                      return (
-                        <button
-                          key={realIndex}
-                          className="btn-ghost btn-sm !px-1 text-center"
-                          onClick={() => play(realIndex)}
-                        >
-                          {realIndex + 1}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {episodes.length > 1 && (
+                    <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2 max-h-[40vh] overflow-y-auto scrollbar-thin pr-1">
+                      {episodes.map((_, i) => {
+                        const realIndex = reversed ? detail.episodes.length - 1 - i : i;
+                        return (
+                          <button
+                            key={realIndex}
+                            className="btn-ghost btn-sm !px-1 text-center hover:border-accent hover:text-accent"
+                            onClick={() => play(realIndex)}
+                            title={`在线播放第 ${realIndex + 1} 集`}
+                            aria-label={`在线播放第 ${realIndex + 1} 集`}
+                          >
+                            <Icon name="play" className="w-3 h-3 shrink-0" />
+                            第{realIndex + 1}集
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </>
               ) : (
                 <EmptyState
