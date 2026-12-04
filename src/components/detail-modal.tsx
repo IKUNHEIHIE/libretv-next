@@ -15,6 +15,7 @@ import { copyToClipboard } from '@/lib/clipboard';
 import { EmptyState, ErrorState, LoadingState } from './states';
 import { useFocusTrap } from './use-focus-trap';
 import { Icon } from './icon';
+import { FavoriteButton } from './favorite-button';
 
 /**
  * 详情弹窗：在线播放 + 剧集列表 + 排序 + 复制链接。
@@ -228,6 +229,21 @@ export function DetailModal({ item, onClose }: { item: SearchResultItem | null; 
                         <Icon name="play" className="w-3.5 h-3.5" />
                         {episodes.length > 1 ? '从第1集播放' : '在线播放'}
                       </button>
+                      <FavoriteButton
+                        showLabel
+                        entry={{
+                          sourceKey: item.sourceKey,
+                          sourceUrl: item.sourceUrl,
+                          sourceName: item.sourceName,
+                          vodId: item.vodId,
+                          title: item.name,
+                          pic: item.pic,
+                          typeName: info?.typeName,
+                          year: info?.year,
+                          remarks: info?.remarks,
+                          episodeIndex: 0,
+                        }}
+                      />
                       <button className="btn-ghost btn-sm" onClick={copyLinks} title="复制全部播放链接">
                         复制链接
                       </button>

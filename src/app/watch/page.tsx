@@ -27,6 +27,7 @@ import {
 } from '@/lib/skip-marks';
 import type { PlayerSkipApi } from '@/components/player-shell';
 import { useToast } from '@/components/toast';
+import { FavoriteButton } from '@/components/favorite-button';
 import { enqueueDownload } from '@/components/download-manager';
 import { Icon } from '@/components/icon';
 import { useAuth } from '@/components/auth';
@@ -299,6 +300,22 @@ function WatchContent() {
             </p>
           </div>
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {currentUrl && (
+              <FavoriteButton
+                entry={{
+                  sourceKey: source.key,
+                  sourceUrl: source.url,
+                  sourceName: source.name,
+                  vodId: vodId || currentUrl,
+                  title: videoTitle,
+                  pic: detailQuery.data?.videoInfo?.cover,
+                  typeName: detailQuery.data?.videoInfo?.typeName,
+                  year: detailQuery.data?.videoInfo?.year,
+                  remarks: detailQuery.data?.videoInfo?.remarks,
+                  episodeIndex: currentIndex,
+                }}
+              />
+            )}
             <button
               className="btn-ghost btn-sm"
               onClick={() => {

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { ThemeToggle } from './theme';
 import { SourceManagerDrawer } from './source-manager';
 import { HistoryPanel } from './history-panel';
+import { FavoritePanel } from './favorite-panel';
 import { requestShowDownloadManager } from './download-manager';
 import { Icon, type IconName } from './icon';
 import { SearchHistoryDropdown, useSearchHistory } from './search-history';
@@ -17,6 +18,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
   const pathname = usePathname();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
   /** 移动端（<sm）折叠菜单：窄屏放不下 5 个导航项 + 3 个图标按钮 */
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -114,6 +116,9 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
             <IconButton label="观看历史" onClick={() => setHistoryOpen(true)}>
               <Icon name="clock" />
             </IconButton>
+            <IconButton label="收藏" onClick={() => setFavoritesOpen(true)}>
+              <Icon name="star" />
+            </IconButton>
             <IconButton label="下载管理" onClick={requestShowDownloadManager}>
               <Icon name="download" />
             </IconButton>
@@ -168,6 +173,15 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
                 观看历史
               </MenuAction>
               <MenuAction
+                icon="star"
+                onClick={() => {
+                  closeMenu();
+                  setFavoritesOpen(true);
+                }}
+              >
+                收藏
+              </MenuAction>
+              <MenuAction
                 icon="download"
                 onClick={() => {
                   closeMenu();
@@ -187,6 +201,7 @@ export function Header({ showSearch = false }: { showSearch?: boolean }) {
 
       <SourceManagerDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} />
+      <FavoritePanel open={favoritesOpen} onClose={() => setFavoritesOpen(false)} />
     </>
   );
 }
