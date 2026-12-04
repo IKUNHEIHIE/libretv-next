@@ -12,7 +12,7 @@ import { clearAllFavorites, db, removeFavorite } from '@/lib/db';
 import { buildWatchUrl, cn, formatRelativeTime } from '@/lib/utils';
 import { useToast } from './toast';
 import { resolveSource, useAppStore } from '@/lib/store';
-import type { FavoriteEntry } from '@/lib/favorites';
+import { favoriteWatchTarget, type FavoriteEntry } from '@/lib/favorites';
 
 /** 影片收藏面板（IndexedDB 实时查询）：搜索、打开、单条删除可撤销、清空确认 */
 export function FavoritePanel({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -121,11 +121,13 @@ function FavoriteItem({ item }: { item: FavoriteEntry }) {
   const source = resolveSource({ customAPIs, envSources }, item.sourceKey);
   const sourceName = item.sourceName ?? source?.name ?? item.sourceKey;
 
+  const target = favoriteWatchTarget(item);
   const href = buildWatchUrl({
     sourceKey: item.sourceKey,
-    vodId: item.vodId,
+    vodId: target.vodId,
     index: item.episodeIndex,
     title: item.title,
+    episodeUrl: target.episodeUrl,
     sourceUrl: item.sourceUrl ?? source?.url,
     detail: source?.detail,
   });
@@ -194,7 +196,8 @@ function FavoriteItem({ item }: { item: FavoriteEntry }) {
       <button
         className={cn(
           'absolute right-2 top-2 p-2 rounded-full text-faint hover:text-danger',
-          'opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity'
+          // 触屏没有 hover：手机上常显，桌面端悬停/聚焦时出现
+          'opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity'
         )}
         aria-label="移除收藏"
         title="移除收藏（可在提示中撤销）"
