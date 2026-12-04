@@ -8,7 +8,7 @@ import { ConfirmDialog } from './confirm-dialog';
 import { EmptyState, LoadingState } from './states';
 import { Icon } from './icon';
 import { SmartImage } from './smart-image';
-import { addFavorite, clearAllFavorites, db, removeFavorite } from '@/lib/db';
+import { clearAllFavorites, db, removeFavorite } from '@/lib/db';
 import { buildWatchUrl, cn, formatRelativeTime } from '@/lib/utils';
 import { useToast } from './toast';
 import { resolveSource, useAppStore } from '@/lib/store';
@@ -148,7 +148,10 @@ function FavoriteItem({ item }: { item: FavoriteEntry }) {
         action: {
           label: '撤销',
           onClick: () => {
-            void addFavorite(draft).then(() => toast('已恢复收藏', 'success'));
+            // 撤销要还原原收藏时间，而不是把条目顶到最前
+            void db.favorites.put({ ...draft, id: item.id, timestamp: item.timestamp }).then(() =>
+              toast('已恢复收藏', 'success')
+            );
           },
         },
       });
