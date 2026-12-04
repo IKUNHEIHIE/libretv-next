@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { SourceConfig } from './types';
+import { favoriteId, type FavoriteDraft, type FavoriteEntry } from './favorites';
 // 仅类型引入：store.ts 运行时会引用本模块，反向只取类型不会形成运行时循环
 import type { LiveProbeEntry } from './store';
 import { PERSIST_KEY, flushPendingPersist } from './persist-storage';
@@ -83,6 +84,7 @@ export const db = new Dexie('libretv') as Dexie & {
   liveProbe: EntityTable<LiveProbeEntry & { url: string }, 'url'>;
   segmentMeta: EntityTable<SegmentMetaEntry, 'key'>;
   downloads: EntityTable<DownloadTaskEntry, 'id'>;
+  favorites: EntityTable<FavoriteEntry, 'id'>;
 };
 
 db.version(1).stores({
@@ -100,6 +102,11 @@ db.version(2).stores({
 db.version(3).stores({
   segmentMeta: 'key, episodeKey, lastAccess',
   downloads: 'id, createdAt',
+});
+
+// v4：影片收藏（独立于观看历史，按收藏时间倒序查询）
+db.version(4).stores({
+  favorites: 'id, timestamp',
 });
 
 export const MAX_HISTORY = 100;
@@ -144,6 +151,29 @@ export async function updateHistoryProgress(
 
 export async function removeHistory(sourceKey: string, vodId: string): Promise<void> {
   await db.history.delete(`${sourceKey}_${vodId}`);
+}
+
+// —— 影片收藏 ——
+
+/** 收藏或更新（重复收藏会刷新元数据与时间，不产生重复行） */
+export async function addFavorite(entry: FavoriteDraft): Promise<void> {
+  await db.favorites.put({
+    ...entry,
+    id: favoriteId(entry.sourceKey, entry.vodId),
+    timestamp: Date.now(),
+  });
+}
+
+export async function removeFavorite(sourceKey: string, vodId: string): Promise<void> {
+  await db.favorites.delete(favoriteId(sourceKey, vodId));
+}
+
+export async function clearAllFavorites(): Promise<void> {
+  await db.favorites.clear();
+}
+
+export async function isFavorite(sourceKey: string, vodId: string): Promise<boolean> {
+  return Boolean(await db.favorites.get(favoriteId(sourceKey, vodId)));
 }
 
 export async function clearAllHistory(): Promise<void> {
